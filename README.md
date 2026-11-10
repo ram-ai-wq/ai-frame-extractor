@@ -1,5 +1,9 @@
 # Frame Extractor
 
+[![CI](https://github.com/ram-ai-wq/frame-extractor/actions/workflows/ci.yml/badge.svg)](https://github.com/ram-ai-wq/frame-extractor/actions/workflows/ci.yml)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 Extract video frames, create contact sheets, and transcribe audio from the command line or an MCP client. Frame Extractor runs on Windows, macOS, and Linux, and saves output to the user's standard folders rather than inside the project.
 
 ![Frame Extractor workflow: local videos, folders, and Azure DevOps flow through frame extraction to images, contact sheets, and transcripts in OS user folders](docs/images/workflow.svg)
@@ -41,6 +45,18 @@ source .venv/bin/activate
 python -m pip install -e .
 ```
 
+`python -m pip install -r requirements.txt` (run from the repository root) is equivalent to `python -m pip install -e .`: dependencies are declared once, in `pyproject.toml`. That install covers frame extraction, contact sheets, `ado-frames`, and the MCP server; no other package, such as Pillow, is required. Check it with `frame-extractor --version`.
+
+Optional features are installed as extras:
+
+| Extra | Adds | Needed for |
+|---|---|---|
+| `transcribe` | `faster-whisper` | `video-transcribe` |
+| `ffmpeg` | `imageio-ffmpeg` | Bundled FFmpeg fallback for `video-transcribe` |
+| `dev` | `pytest`, `ruff` | Running the tests and the linter |
+
+Combine extras in one command, for example `python -m pip install -e ".[transcribe,ffmpeg]"`.
+
 The project uses `opencv-python-headless`, which does not require desktop GUI libraries and is suitable for servers and containers. If upgrading an environment that already has `opencv-python`, uninstall it first (`python -m pip uninstall opencv-python`); both packages provide `cv2` and should not be installed together.
 
 ## Quick start
@@ -56,7 +72,7 @@ frame-extractor ./recordings --every-seconds 5
 frame-extractor meeting.mp4 --output-dir ./review --every-frames 30
 ```
 
-By default, the CLI samples every three seconds and saves JPEG images. For a single video, the default output folder is named after the video. For a folder, each video gets its own subfolder.
+Without `--every-seconds` or `--every-frames`, a single video saves every frame, while a folder of videos saves one frame every three seconds. Images are JPEG by default. For a single video, the default output folder is named after the video. For a folder, each video gets its own subfolder.
 
 ![Illustration of the generated frame images, contact sheet, and CSV index](docs/images/output-example.svg)
 
@@ -77,7 +93,7 @@ Windows uses the actual known folders (including folders redirected to OneDrive)
 | Option | Description |
 |---|---|
 | `-o`, `--output-dir` | Output folder. Defaults to `<Pictures>/frame-extractor/<video>` for one video, or one subfolder per video in directory mode. |
-| `-s`, `--every-seconds` | Save one frame every N seconds. |
+| `-s`, `--every-seconds` | Save one frame every N seconds. Without `-s` or `-n`, a single video saves every frame and a folder uses 3 seconds. |
 | `-n`, `--every-frames` | Save one frame every N video frames. Mutually exclusive with `--every-seconds`. |
 | `-f`, `--format` | `jpg` (default), `jpeg`, or `png`. |
 | `-q`, `--quality` | JPEG quality from 0 to 100 (default: 95). |
@@ -140,7 +156,7 @@ Install the optional transcription dependencies in the activated environment:
 python -m pip install -e ".[transcribe]"
 ```
 
-Install FFmpeg and make it available on `PATH`, or install the bundled fallback with `python -m pip install imageio-ffmpeg`.
+Install FFmpeg and make it available on `PATH`, or install the bundled fallback with `python -m pip install -e ".[ffmpeg]"`.
 
 | OS | FFmpeg installation |
 |---|---|
@@ -175,11 +191,22 @@ result = extract_frames(
 print(f"Saved {result.frames_saved} frames to {result.output_dir}")
 ```
 
+## Development
+
+```shell
+python -m pip install -e ".[dev]"
+python -m pytest
+ruff check .
+```
+
+The tests generate short synthetic videos, so they need no sample files, network access, or Azure DevOps credentials. GitHub Actions runs them on Linux, macOS, and Windows with Python 3.10 to 3.14. See [CONTRIBUTING.md](CONTRIBUTING.md) for the project layout and conventions, and [CHANGELOG.md](CHANGELOG.md) for release notes.
+
 ## Troubleshooting
 
+- **`ModuleNotFoundError: No module named 'PIL'` (Pillow):** Frame Extractor reads and writes images with OpenCV and does not import Pillow; a clean `python -m pip install -e .` extracts frames and builds contact sheets without it. The import comes from another script or tool in the same environment: the first lines of the traceback name the file that asks for it. If that is your own script, install Pillow for it with `python -m pip install pillow`. If the file is inside `frame_extractor`, open an issue with the full traceback and the output of `frame-extractor --version`.
 - **OpenCV cannot open a video:** confirm that the file is readable and that the path is accessible to the process.
 - **Non-ASCII path on Windows:** the extractor retries video access through a temporary ASCII-named alias in the output directory.
-- **FFmpeg not found:** install FFmpeg and add it to `PATH`, or install `imageio-ffmpeg`.
+- **FFmpeg not found:** install FFmpeg and add it to `PATH`, or install the `ffmpeg` extra (`python -m pip install -e ".[ffmpeg]"`).
 - **MCP cannot find a video:** provide a path visible to the machine running the MCP server.
 - **No frames or transcript appear in the project:** this is expected; check the command's printed output path in your user folders.
 

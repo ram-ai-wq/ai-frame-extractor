@@ -109,7 +109,7 @@ def build_contact_sheets(
             (_PAD + used_rows * (tile_height + _PAD), _PAD + cols * (thumb_width + _PAD), 3),
             _BACKGROUND, dtype=np.uint8,
         )
-        for position, ((_, label, _), thumb) in enumerate(zip(chunk, thumbs)):
+        for position, ((_, label, _), thumb) in enumerate(zip(chunk, thumbs, strict=True)):
             row, col = divmod(position, cols)
             x = _PAD + col * (thumb_width + _PAD)
             y = _PAD + row * (tile_height + _PAD)

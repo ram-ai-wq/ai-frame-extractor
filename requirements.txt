@@ -1,6 +1,5 @@
-opencv-python-headless>=4.8
-numpy>=1.24
-tqdm>=4.66
-mcp>=1.2,<2
-requests>=2.31
-platformdirs>=3.6
+# Runtime dependencies are declared once, in pyproject.toml ([project].dependencies).
+# This file installs the project itself (and its console scripts); run it from the repository root:
+#   pip install -r requirements.txt
+# Optional extras: pip install -e ".[transcribe]" (faster-whisper), ".[ffmpeg]" (bundled FFmpeg), ".[dev]" (tests, lint)
+-e .

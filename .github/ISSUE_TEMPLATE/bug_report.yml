@@ -1,0 +1,54 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting it. The full error text and the version make a bug much faster to fix.
+
+        Seeing `No module named 'PIL'` (Pillow)? Frame Extractor uses OpenCV and does not import Pillow, so that
+        import comes from another script or tool in the same environment. Paste the whole traceback below so we can
+        see which file asks for it.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you run, what did you expect, and what did you get instead?
+    validations:
+      required: true
+  - type: textarea
+    id: traceback
+    attributes:
+      label: Full output or traceback
+      description: Paste all of it, not only the last line.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Output of `frame-extractor --version`
+      placeholder: frame-extractor 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Python and operating system
+      placeholder: Python 3.13 (venv), Windows 11
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install it?
+      options:
+        - pip install -r requirements.txt
+        - pip install -e . (editable, from a clone)
+        - pip install from a built wheel or sdist
+        - Other
+  - type: textarea
+    id: packages
+    attributes:
+      label: Installed packages
+      description: Output of `pip list`.
+      render: text

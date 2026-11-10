@@ -20,6 +20,7 @@ from urllib.parse import unquote, urlparse
 import requests
 from tqdm import tqdm
 
+from . import __version__
 from .core import FrameExtractionError, extract_frames
 from .paths import downloads_root, frames_root
 
@@ -144,6 +145,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="ado-frames",
         description="Download video attachments from an Azure DevOps Work Item and extract frames.",
     )
+    p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     p.add_argument("work_item_id", type=int, help="Work Item ID (e.g. 402221)")
     p.add_argument("--org-url", default=os.environ.get("AZURE_DEVOPS_ORG_URL"),
                    help="Organization URL, e.g. https://dev.azure.com/MyOrg "

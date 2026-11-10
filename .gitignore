@@ -7,3 +7,9 @@ frames/
 .env
 transcripts/
 *.16k.wav
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/

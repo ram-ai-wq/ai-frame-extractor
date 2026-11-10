@@ -21,13 +21,14 @@ import subprocess
 import sys
 import time
 import wave
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Optional
 
 import numpy as np
 
+from . import __version__
 from .paths import transcripts_root
 
 SAMPLE_RATE = 16_000
@@ -112,7 +113,7 @@ def parse_time(value: str | float | int | None) -> Optional[float]:
                 ) from None
             hours, minutes, secs = match.groups()
             if float(secs) >= 60 or (hours is not None and int(minutes) >= 60):
-                raise TranscriptionError(f"Invalid time '{value}': minutes/seconds must be < 60.")
+                raise TranscriptionError(f"Invalid time '{value}': minutes/seconds must be < 60.") from None
             seconds = int(hours or 0) * 3600 + int(minutes) * 60 + float(secs)
     if not math.isfinite(seconds) or seconds < 0:
         raise TranscriptionError(f"Invalid time '{value}': must be a finite number >= 0.")
@@ -566,6 +567,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="video-transcribe",
         description="Transcribe the audio of a video/audio file with faster-whisper (txt, srt, json).",
     )
+    p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     p.add_argument("media", help="Input video/audio file (anything ffmpeg can read)")
     p.add_argument("-o", "--output-dir",
                    help="Output directory (default: <Documents>/frame-extractor/transcripts)")
@@ -589,7 +591,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("-t", "--threads", type=int, default=os.cpu_count() or 4,
                    help=f"CPU threads (default: logical cores = {os.cpu_count()})")
     p.add_argument("--chunk-seconds", type=float, default=DEFAULT_CHUNK_SECONDS,
-                   help=f"Process audio in chunks cut at pauses; 0 = single pass (default: {DEFAULT_CHUNK_SECONDS:.0f})")
+                   help="Process audio in chunks cut at pauses; 0 = single pass "
+                        f"(default: {DEFAULT_CHUNK_SECONDS:.0f})")
     p.add_argument("--keep-audio", action="store_true", help="Keep the extracted <name>.16k.wav")
     p.add_argument("--offline", action="store_true", help="Use only an already-downloaded model")
     p.add_argument("--resume", action="store_true", help="Continue an interrupted run from <name>.json")

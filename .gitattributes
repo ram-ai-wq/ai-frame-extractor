@@ -1,0 +1,2 @@
+# Normalise line endings in the repository (LF in the index, native in the working tree).
+* text=auto

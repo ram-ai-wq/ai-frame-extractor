@@ -3,11 +3,11 @@ from __future__ import annotations
 
 import argparse
 import sys
-
 from pathlib import Path
 
 from tqdm import tqdm
 
+from . import __version__
 from .contact_sheet import build_contact_sheets, parse_grid
 from .core import (
     ExtractionResult,
@@ -37,12 +37,15 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="frame-extractor", description="Extract frames from a video or directory of videos as images."
     )
+    p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     p.add_argument("video", help="Path to the input video (.mp4) or directory containing .mp4 files")
     p.add_argument("-o", "--output-dir",
                    help="Output directory (default: <Pictures>/frame-extractor/<video name>; "
                         "in directory mode, one subfolder per video under <Pictures>/frame-extractor)")
     group = p.add_mutually_exclusive_group()
-    group.add_argument("-s", "--every-seconds", type=float, help="Save 1 frame every N seconds")
+    group.add_argument("-s", "--every-seconds", type=float,
+                       help="Save 1 frame every N seconds (default: 3 for a folder of videos, "
+                            "every frame for a single video)")
     group.add_argument("-n", "--every-frames", type=int, help="Save 1 frame every N frames")
     p.add_argument("-f", "--format", default="jpg", choices=["png", "jpg", "jpeg"],
                    help="Output image format (default: jpg)")
@@ -97,7 +100,8 @@ def main(argv: list[str] | None = None) -> int:
             results = extract_frames_from_dir(
                 target,
                 args.output_dir or frames_root(),
-                every_seconds=args.every_seconds if args.every_seconds is not None else (None if args.every_frames else 3.0),
+                every_seconds=(args.every_seconds if args.every_seconds is not None
+                               else (None if args.every_frames else 3.0)),
                 every_frames=args.every_frames,
                 image_format=args.format,
                 jpeg_quality=args.quality,

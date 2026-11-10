@@ -1,3 +1,5 @@
+from importlib.metadata import PackageNotFoundError, version
+
 from .contact_sheet import build_contact_sheets
 from .core import (
     ExtractionResult,
@@ -10,7 +12,13 @@ from .core import (
     read_index,
 )
 
+try:
+    __version__ = version("frame-extractor")
+except PackageNotFoundError:  # running from a source tree that was never installed
+    __version__ = "0+unknown"
+
 __all__ = [
+    "__version__",
     "extract_frames",
     "ExtractionResult",
     "FrameExtractionError",
