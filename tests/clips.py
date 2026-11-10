@@ -1,6 +1,7 @@
 """Synthetic video helpers: tiny clips, so the suite needs neither binary assets nor ffmpeg."""
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import cv2
@@ -21,10 +22,16 @@ def sample_levels() -> list[int]:
 
 
 def write_video(path: Path, levels: list[int]) -> Path:
-    """Write an mp4 with one flat gray frame per entry of ``levels``; skip the test if it cannot be encoded."""
+    """Write an mp4 with one flat gray frame per entry of ``levels``.
+
+    Without an mp4v encoder the test is skipped locally, but fails on CI, where a skip would hide a broken suite.
+    """
     writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), FPS, (WIDTH, HEIGHT))
     if not writer.isOpened():
-        pytest.skip("this OpenCV build cannot encode mp4v")
+        message = "this OpenCV build cannot encode mp4v"
+        if os.environ.get("CI"):
+            pytest.fail(message)
+        pytest.skip(message)
     try:
         for level in levels:
             writer.write(np.full((HEIGHT, WIDTH, 3), level, dtype=np.uint8))
