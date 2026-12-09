@@ -13,7 +13,7 @@ from .core import (
 )
 
 try:
-    __version__ = version("frame-extractor")
+    __version__ = version("ai-frame-extractor")
 except PackageNotFoundError:  # running from a source tree that was never installed
     __version__ = "0+unknown"
 

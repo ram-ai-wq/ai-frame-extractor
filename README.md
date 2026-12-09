@@ -1,12 +1,12 @@
 # Frame Extractor
 
-[![CI](https://github.com/ram-ai-wq/frame-extractor/actions/workflows/ci.yml/badge.svg)](https://github.com/ram-ai-wq/frame-extractor/actions/workflows/ci.yml)
+[![CI](https://github.com/ram-ai-wq/ai-frame-extractor/actions/workflows/ci.yml/badge.svg)](https://github.com/ram-ai-wq/ai-frame-extractor/actions/workflows/ci.yml)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/ram-ai-wq/ai-frame-extractor/blob/main/LICENSE)
 
 Extract video frames, create contact sheets, and transcribe audio from the command line or an MCP client. Frame Extractor runs on Windows, macOS, and Linux, and saves output to the user's standard folders rather than inside the project.
 
-![Frame Extractor workflow: local videos, folders, and Azure DevOps flow through frame extraction to images, contact sheets, and transcripts in OS user folders](docs/images/workflow.svg)
+![Frame Extractor workflow: local videos, folders, and Azure DevOps flow through frame extraction to images, contact sheets, and transcripts in OS user folders](https://raw.githubusercontent.com/ram-ai-wq/ai-frame-extractor/main/docs/images/workflow.svg)
 
 ## Features
 
@@ -23,31 +23,14 @@ Extract video frames, create contact sheets, and transcribe audio from the comma
 Requires Python 3.10 or later.
 
 ```shell
-git clone https://github.com/ram-ai-wq/frame-extractor.git
-cd frame-extractor
+python -m pip install ai-frame-extractor
 ```
 
-Create and activate a virtual environment, then install the project:
-
-**Windows PowerShell**
-
-```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -e .
-```
-
-**macOS and Linux**
+With optional features:
 
 ```shell
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e .
+python -m pip install "ai-frame-extractor[transcribe,ffmpeg]"
 ```
-
-`python -m pip install -r requirements.txt` (run from the repository root) is equivalent to `python -m pip install -e .`: dependencies are declared once, in `pyproject.toml`. That install covers frame extraction, contact sheets, `ado-frames`, and the MCP server; no other package, such as Pillow, is required. Check it with `frame-extractor --version`.
-
-Optional features are installed as extras:
 
 | Extra | Adds | Needed for |
 |---|---|---|
@@ -55,7 +38,20 @@ Optional features are installed as extras:
 | `ffmpeg` | `imageio-ffmpeg` | Bundled FFmpeg fallback for `video-transcribe` |
 | `dev` | `pytest`, `ruff` | Running the tests and the linter |
 
-Combine extras in one command, for example `python -m pip install -e ".[transcribe,ffmpeg]"`.
+Check the installation with `frame-extractor --version`. That install covers frame extraction, contact sheets, `ado-frames`, and the MCP server; no other package, such as Pillow, is required.
+
+To install from a local clone instead:
+
+```shell
+git clone https://github.com/ram-ai-wq/ai-frame-extractor.git
+cd ai-frame-extractor
+python -m venv .venv
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+# macOS and Linux:    source .venv/bin/activate
+python -m pip install -e .
+```
+
+`python -m pip install -r requirements.txt` (run from the repository root) is equivalent to `python -m pip install -e .`: dependencies are declared once, in `pyproject.toml`.
 
 The project uses `opencv-python-headless`, which does not require desktop GUI libraries and is suitable for servers and containers. If upgrading an environment that already has `opencv-python`, uninstall it first (`python -m pip uninstall opencv-python`); both packages provide `cv2` and should not be installed together.
 
@@ -74,7 +70,7 @@ frame-extractor meeting.mp4 --output-dir ./review --every-frames 30
 
 Without `--every-seconds` or `--every-frames`, a single video saves every frame, while a folder of videos saves one frame every three seconds. Images are JPEG by default. For a single video, the default output folder is named after the video. For a folder, each video gets its own subfolder.
 
-![Illustration of the generated frame images, contact sheet, and CSV index](docs/images/output-example.svg)
+![Illustration of the generated frame images, contact sheet, and CSV index](https://raw.githubusercontent.com/ram-ai-wq/ai-frame-extractor/main/docs/images/output-example.svg)
 
 ## Where files are saved
 
@@ -153,10 +149,10 @@ Use the virtual environment's Python executable: `.venv/bin/python` on macOS and
 Install the optional transcription dependencies in the activated environment:
 
 ```shell
-python -m pip install -e ".[transcribe]"
+python -m pip install "ai-frame-extractor[transcribe]"
 ```
 
-Install FFmpeg and make it available on `PATH`, or install the bundled fallback with `python -m pip install -e ".[ffmpeg]"`.
+Install FFmpeg and make it available on `PATH`, or install the bundled fallback with `python -m pip install "ai-frame-extractor[ffmpeg]"`.
 
 | OS | FFmpeg installation |
 |---|---|
@@ -199,17 +195,17 @@ python -m pytest
 ruff check .
 ```
 
-The tests generate short synthetic videos, so they need no sample files, network access, or Azure DevOps credentials. GitHub Actions runs them on Linux, macOS, and Windows with Python 3.10 to 3.14. See [CONTRIBUTING.md](CONTRIBUTING.md) for the project layout and conventions, and [CHANGELOG.md](CHANGELOG.md) for release notes.
+The tests generate short synthetic videos, so they need no sample files, network access, or Azure DevOps credentials. GitHub Actions runs them on Linux, macOS, and Windows with Python 3.10 to 3.14. See [CONTRIBUTING.md](https://github.com/ram-ai-wq/ai-frame-extractor/blob/main/CONTRIBUTING.md) for the project layout and conventions, and [CHANGELOG.md](https://github.com/ram-ai-wq/ai-frame-extractor/blob/main/CHANGELOG.md) for release notes.
 
 ## Troubleshooting
 
 - **`ModuleNotFoundError: No module named 'PIL'` (Pillow):** Frame Extractor reads and writes images with OpenCV and does not import Pillow; a clean `python -m pip install -e .` extracts frames and builds contact sheets without it. The import comes from another script or tool in the same environment: the first lines of the traceback name the file that asks for it. If that is your own script, install Pillow for it with `python -m pip install pillow`. If the file is inside `frame_extractor`, open an issue with the full traceback and the output of `frame-extractor --version`.
 - **OpenCV cannot open a video:** confirm that the file is readable and that the path is accessible to the process.
 - **Non-ASCII path on Windows:** the extractor retries video access through a temporary ASCII-named alias in the output directory.
-- **FFmpeg not found:** install FFmpeg and add it to `PATH`, or install the `ffmpeg` extra (`python -m pip install -e ".[ffmpeg]"`).
+- **FFmpeg not found:** install FFmpeg and add it to `PATH`, or install the `ffmpeg` extra (`python -m pip install "ai-frame-extractor[ffmpeg]"`).
 - **MCP cannot find a video:** provide a path visible to the machine running the MCP server.
 - **No frames or transcript appear in the project:** this is expected; check the command's printed output path in your user folders.
 
 ## License
 
-This project is distributed under the MIT License. See [LICENSE](LICENSE).
+This project is distributed under the MIT License. See [LICENSE](https://github.com/ram-ai-wq/ai-frame-extractor/blob/main/LICENSE).

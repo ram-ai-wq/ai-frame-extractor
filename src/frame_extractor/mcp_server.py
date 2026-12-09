@@ -65,7 +65,7 @@ def extract_video_frames(
         sheets: list[str] = []
         if contact_sheet:
             sheet_dir = contact_sheet_dir or str(Path(r.output_dir) / "contact-sheets")
-            sheets = build_contact_sheets(r.frames, sheet_dir, cols=cols, rows=rows)
+            sheets = build_contact_sheets(r.frames, sheet_dir, cols=cols, rows=rows, jpeg_quality=jpeg_quality)
     except (FrameExtractionError, ValueError) as exc:
         # Raising makes the MCP client receive an error result with this message.
         raise ValueError(str(exc)) from exc

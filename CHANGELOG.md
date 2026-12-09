@@ -10,10 +10,12 @@ All notable changes to this project are documented here. The format follows [Kee
 - GitHub Actions workflow that runs ruff and the tests on Linux, macOS, and Windows with Python 3.10 to 3.14, builds the sdist and wheel, and runs the wheel from a clean environment.
 - `--version` option on `frame-extractor`, `ado-frames`, and `video-transcribe`, and `frame_extractor.__version__`.
 - Optional dependency groups: `transcribe` (faster-whisper), `ffmpeg` (imageio-ffmpeg), and `dev` (pytest, ruff).
+- `MANIFEST.in` so the source distribution includes `tests/clips.py`, `tests/conftest.py`, `requirements.txt`, `CHANGELOG.md`, and `CONTRIBUTING.md`.
 - Package metadata (license, authors, classifiers, project URLs), a bug report issue template, Dependabot updates for GitHub Actions, `.gitattributes`, `CONTRIBUTING.md`, and this changelog.
 
 ### Changed
 
+- Renamed the PyPI distribution package to `ai-frame-extractor` (keeping the `frame_extractor` import path and CLI commands unchanged) and updated README links to absolute URLs for PyPI rendering.
 - `requirements.txt` now installs the project (`-e .`), so `pyproject.toml` is the only list of dependencies instead of a second copy that can drift.
 - A packaging test compares every third-party import in `src/` with the declared dependencies and fails on undeclared or unused ones. A clean install of the declared dependencies extracts frames and builds contact sheets; Pillow is not used and is not required.
 - The README documents the installation extras, the default sampling behavior, development, and troubleshooting (including `No module named 'PIL'`).

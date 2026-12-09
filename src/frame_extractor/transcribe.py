@@ -6,7 +6,7 @@ boundary (bounded memory, checkpointed outputs), and faster-whisper (CTranslate2
 CPU int8 by default) transcribes each chunk. Outputs ``<name>.txt`` (``[hh:mm:ss] text``),
 ``<name>.srt`` and ``<name>.json``; timestamps are always absolute to the original media.
 
-Requires the optional extra: ``pip install -e ".[transcribe]"`` (faster-whisper) and
+Requires the optional extra: ``pip install "ai-frame-extractor[transcribe]"`` (faster-whisper) and
 ffmpeg on PATH (or ``imageio-ffmpeg`` installed).
 """
 from __future__ import annotations
@@ -263,7 +263,7 @@ def load_model(model: str, device: str = "cpu", compute_type: str = "int8",
         from faster_whisper import WhisperModel
     except ImportError as exc:
         raise TranscriptionSetupError(
-            'faster-whisper is not installed. In the project venv run: pip install -e ".[transcribe]"'
+            'faster-whisper is not installed. Run: pip install "ai-frame-extractor[transcribe]"'
         ) from exc
     for attempt in range(1, MEMORY_RETRIES + 1):
         try:

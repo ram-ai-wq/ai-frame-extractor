@@ -268,8 +268,8 @@ def extract_frames(
 
     if every_seconds is not None and every_frames is not None:
         raise FrameExtractionError("Use either every_seconds or every_frames, not both.")
-    if every_seconds is not None and every_seconds <= 0:
-        raise FrameExtractionError("every_seconds must be > 0.")
+    if every_seconds is not None and (not math.isfinite(every_seconds) or every_seconds <= 0):
+        raise FrameExtractionError("every_seconds must be a finite value > 0.")
     if every_frames is not None and every_frames < 1:
         raise FrameExtractionError("every_frames must be >= 1.")
     if not 0 <= jpeg_quality <= 100:

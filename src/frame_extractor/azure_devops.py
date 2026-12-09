@@ -208,8 +208,7 @@ def main(argv: list[str] | None = None) -> int:
                 def on_progress(cur: int, total: int) -> None:
                     if total and bar.total != total:
                         bar.total = total
-                    bar.n = cur
-                    bar.refresh()
+                    bar.update(cur - bar.n)
 
                 result = extract_frames(
                     dest, out,
@@ -228,6 +227,10 @@ def main(argv: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         print("Interrupted.", file=sys.stderr)
         return 130
+    finally:
+        close = getattr(session, "close", None)
+        if callable(close):
+            close()
     return 0
 
 

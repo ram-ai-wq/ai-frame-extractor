@@ -228,6 +228,8 @@ def test_non_ascii_input_path(sample_video, tmp_path):
 @pytest.mark.parametrize("kwargs, message", [
     ({"every_seconds": 1, "every_frames": 5}, "not both"),
     ({"every_seconds": 0}, "every_seconds"),
+    ({"every_seconds": float("nan")}, "every_seconds"),
+    ({"every_seconds": float("inf")}, "every_seconds"),
     ({"every_frames": 0}, "every_frames"),
     ({"jpeg_quality": 101}, "jpeg_quality"),
     ({"max_frames": 0}, "max_frames"),

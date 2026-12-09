@@ -7,8 +7,8 @@ Bug reports and pull requests are welcome.
 Use Python 3.10 or later.
 
 ```shell
-git clone https://github.com/ram-ai-wq/frame-extractor.git
-cd frame-extractor
+git clone https://github.com/ram-ai-wq/ai-frame-extractor.git
+cd ai-frame-extractor
 python -m venv .venv
 ```
 
@@ -60,4 +60,4 @@ Keep the logic in the core and let the command line, MCP, and Azure DevOps modul
 
 ## Reporting a bug
 
-Use the [bug report form](https://github.com/ram-ai-wq/frame-extractor/issues/new?template=bug_report.yml). Include the full traceback, the output of `frame-extractor --version`, your Python version and operating system, and the output of `pip list`.
+Use the [bug report form](https://github.com/ram-ai-wq/ai-frame-extractor/issues/new?template=bug_report.yml). Include the full traceback, the output of `frame-extractor --version`, your Python version and operating system, and the output of `pip list`.

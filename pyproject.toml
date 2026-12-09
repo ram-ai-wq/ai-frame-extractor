@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "frame-extractor"
+name = "ai-frame-extractor"
 version = "1.0.0"
 description = "Extract frames, contact sheets and transcripts from videos via CLI, Azure DevOps or an MCP server"
 readme = "README.md"
@@ -47,9 +47,10 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/ram-ai-wq/frame-extractor"
-Issues = "https://github.com/ram-ai-wq/frame-extractor/issues"
-Changelog = "https://github.com/ram-ai-wq/frame-extractor/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/ram-ai-wq/ai-frame-extractor"
+Repository = "https://github.com/ram-ai-wq/ai-frame-extractor"
+Issues = "https://github.com/ram-ai-wq/ai-frame-extractor/issues"
+Changelog = "https://github.com/ram-ai-wq/ai-frame-extractor/blob/main/CHANGELOG.md"
 
 [project.scripts]
 frame-extractor = "frame_extractor.cli:main"
